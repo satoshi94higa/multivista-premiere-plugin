@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multivista</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. HEADER & REBUILD BAR -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand-group">
+          <span class="brand-logo">MULTIVISTA</span>
+          <span id="seqInfoPill" class="seq-pill" title="Resolución y proporción de la secuencia activa">--</span>
+          <span id="modeBadge" class="mode-badge" title="Origen de clips detectados">📍 Cabezal</span>
+        </div>
+        <div class="header-actions">
+          <button id="btnPrevCut" class="btn-icon" title="Saltar al corte anterior">⏮</button>
+          <button id="btnNextCut" class="btn-icon" title="Saltar al siguiente corte">⏭</button>
+          <button id="btnCaptureFrames" class="btn-icon" title="Capturar fotogramas reales de Premiere para la vista previa">📷</button>
+          <button id="btnRefreshState" class="btn-icon" title="Actualizar selección y secuencia desde Premiere">🔄</button>
+        </div>
+      </div>
+
+      <div class="rebuild-bar">
+        <span class="seq-name" id="seqNameText" title="Secuencia activa">Sin secuencia activa</span>
+        <div class="aspect-quick-group" title="Cambiar aspecto de secuencia y reconstruir Split (Rebuild)">
+          <span class="aspect-label">Rebuild:</span>
+          <button class="aspect-btn" data-aspect="9:16" data-w="1080" data-h="1920">9:16</button>
+          <button class="aspect-btn" data-aspect="16:9" data-w="1920" data-h="1080">16:9</button>
+          <button class="aspect-btn" data-aspect="1:1" data-w="1080" data-h="1080">1:1</button>
+          <button class="aspect-btn" data-aspect="4:5" data-w="1080" data-h="1350">4:5</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. INTERACTIVE PREVIEW STAGE & CLIP ASSIGNMENT -->
+    <section class="stage-card">
+      <div class="canvas-toolbar">
+        <div class="canvas-mode-switch">
+          <button id="btnModeReframe" class="cm-btn active" title="Clic para elegir celda, arrastra para mover X/Y, rueda para Zoom">🎯 Reencuadre</button>
+          <button id="btnModeSplitEdit" class="cm-btn" title="Arrastra las líneas divisoras internas para personalizar el tamaño de las celdas">📐 Divisiones</button>
+        </div>
+        <div class="canvas-util-btns">
+          <button id="btnToggleSwap" class="cm-util-btn" title="Modo Swap: haz clic en dos celdas del canvas para intercambiar sus clips">⇄ Swap</button>
+          <button id="btnRotateOrder" class="cm-util-btn" title="Rotar asignación de clips entre celdas">↻ Rotar</button>
+        </div>
+      </div>
+
+      <div class="stage-split">
+        <!-- Preview Canvas -->
+        <div class="preview-col">
+          <div class="preview-frame-box" id="previewFrameBox">
+            <canvas id="previewCanvas" width="220" height="124"></canvas>
+          </div>
+          <div id="canvasHintText" class="canvas-hint">Clic: elegir • Arrastra: X/Y • Rueda: Zoom • Doble clic: centrar</div>
+        </div>
+
+        <!-- Assigned Clips & Frame Slots -->
+        <div class="clips-col">
+          <div class="clips-col-header">
+            <span>Clips (<span id="clipCountVal">0</span>/8)</span>
+            <button id="btnInvertOrder" class="btn-mini-ghost" title="Invertir orden de pistas asignadas">⇅ Invertir</button>
+          </div>
+          <div id="frameAssignmentList" class="assignment-list">
+            <div class="empty-msg">Selecciona 2–8 clips en la línea de tiempo o sitúa el cabezal encima.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. WORKSPACE TABS -->
+    <nav class="ws-tabs">
+      <button class="ws-tab active" data-tab="tabLayouts">📐 Layouts</button>
+      <button class="ws-tab" data-tab="tabStyle">🎨 Estilo & Bordes</button>
+      <button class="ws-tab" data-tab="tabTransform">🎛️ Transform</button>
+    </nav>
+
+    <main class="ws-body">
+      <!-- TAB 1: LAYOUTS & PRESETS -->
+      <section id="tabLayouts" class="tab-pane active">
+        <div class="frame-filter-bar" id="frameCountFilter">
+          <button class="fc-btn active" data-count="auto">Auto</button>
+          <button class="fc-btn" data-count="2">2</button>
+          <button class="fc-btn" data-count="3">3</button>
+          <button class="fc-btn" data-count="4">4</button>
+          <button class="fc-btn" data-count="5">5</button>
+          <button class="fc-btn" data-count="6">6</button>
+          <button class="fc-btn" data-count="7">7</button>
+          <button class="fc-btn" data-count="8">8</button>
+        </div>
+
+        <div id="layoutGrid" class="layout-grid"></div>
+
+        <!-- Custom Presets Section -->
+        <div class="presets-box">
+          <div class="presets-header">
+            <span class="sub-label">⭐ Mis Presets Guardados</span>
+            <div class="presets-io-btns">
+              <button id="btnOpenSavePreset" class="btn-mini-accent">＋ Guardar</button>
+              <button id="btnExportPresets" class="btn-mini-ghost" title="Exportar presets a JSON">💾</button>
+              <button id="btnImportPresets" class="btn-mini-ghost" title="Importar presets desde JSON">📂</button>
+              <input type="file" id="fileImportPresets" accept=".json" style="display:none;">
+            </div>
+          </div>
+          <div id="savePresetForm" class="save-preset-form" style="display:none;">
+            <input type="text" id="customPresetNameInput" placeholder="Nombre del preset (ej. Reels 3x Split)..." class="text-input">
+            <button id="btnConfirmSavePreset" class="btn-mini-accent">Crear</button>
+          </div>
+          <div id="customPresetsList" class="custom-presets-chips"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STYLE, GAPS, CORNERS & BORDERS -->
+      <section id="tabStyle" class="tab-pane">
+        <div class="style-mode-pill-row">
+          <span id="renderEngineModeBadge" class="engine-badge pure">⚡ Modo Recorte Puro (Sin clips extra)</span>
+          <button id="btnResetStyle" class="btn-mini-ghost" title="Volver a valores sin bordes ni redondeo">Reset Estilo</button>
+        </div>
+
+        <div class="shape-selector-row">
+          <span class="sub-label">Forma global:</span>
+          <div class="segmented-group" id="globalShapeGroup">
+            <button class="seg-btn active" data-shape="rect">▭ Rect</button>
+            <button class="seg-btn" data-shape="rounded">▢ Redondeado</button>
+            <button class="seg-btn" data-shape="circle">◯ Círculo</button>
+          </div>
+        </div>
+
+        <div class="sliders-grid-2">
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Gap (Separación)</span>
+              <span id="valGap" class="ctrl-val">12 px</span>
+            </div>
+            <input type="range" id="rangeGap" min="0" max="80" step="1" value="12" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Margin / Padding</span>
+              <span id="valPadding" class="ctrl-val">0 px</span>
+            </div>
+            <input type="range" id="rangePadding" min="0" max="80" step="1" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Corner Radius</span>
+              <span id="valRadius" class="ctrl-val">0 px</span>
+            </div>
+            <input type="range" id="rangeRadius" min="0" max="120" step="2" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Border Width</span>
+              <span id="valBorder" class="ctrl-val">0 px</span>
+            </div>
+            <input type="range" id="rangeBorder" min="0" max="30" step="1" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Shadow / Glow</span>
+              <span id="valShadow" class="ctrl-val">0 px</span>
+            </div>
+            <input type="range" id="rangeShadow" min="0" max="40" step="2" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Color de Borde</span>
+              <span id="valBorderHex" class="ctrl-val">#FFFFFF</span>
+            </div>
+            <div class="color-inline-row">
+              <input type="color" id="inputBorderColor" value="#ffffff" class="color-swatch">
+              <button class="dot-swatch" data-target="border" data-color="#ffffff" style="background:#ffffff;"></button>
+              <button class="dot-swatch" data-target="border" data-color="#000000" style="background:#000000;"></button>
+              <button class="dot-swatch" data-target="border" data-color="#6366f1" style="background:#6366f1;"></button>
+              <button class="dot-swatch" data-target="border" data-color="#22d3ee" style="background:#22d3ee;"></button>
+              <button class="dot-swatch" data-target="border" data-color="#f59e0b" style="background:#f59e0b;"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-box">
+          <div class="bg-header-row">
+            <span class="sub-label">Fondo en Gaps:</span>
+            <div class="segmented-group" id="bgModeGroup">
+              <button class="seg-btn active" data-bgmode="transparent">Transparente</button>
+              <button class="seg-btn" data-bgmode="solid">Sólido</button>
+              <button class="seg-btn" data-bgmode="gradient">Degradado</button>
+            </div>
+          </div>
+          <div id="bgColorsRow" class="bg-colors-row" style="display:none;">
+            <label>Color 1: <input type="color" id="inputBgColor1" value="#09090b" class="color-swatch"></label>
+            <label id="bgColor2Wrap" style="display:none;">Color 2: <input type="color" id="inputBgColor2" value="#1e1b4b" class="color-swatch"></label>
+            <div class="bg-presets">
+              <button class="dot-swatch" data-target="bg1" data-color="#09090b" style="background:#09090b;" title="Negro"></button>
+              <button class="dot-swatch" data-target="bg1" data-color="#ffffff" style="background:#ffffff;" title="Blanco"></button>
+              <button class="dot-swatch" data-target="bg1" data-color="#0f172a" style="background:#0f172a;" title="Azul Noche"></button>
+              <button class="dot-swatch" data-target="bg1" data-color="#18181b" style="background:#18181b;" title="Gris Oscuro"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INDIVIDUAL CELL TRANSFORM -->
+      <section id="tabTransform" class="tab-pane">
+        <div class="cell-selector-bar">
+          <div id="cellTabs" class="cell-tabs"></div>
+          <button id="btnResetActiveCell" class="btn-mini-ghost" title="Restablecer transformaciones de esta celda">↺ Reset Celda</button>
+        </div>
+
+        <div class="cell-meta-row">
+          <span id="activeCellClipLabel" class="active-cell-label">Celda F1</span>
+          <div class="cell-shape-override">
+            <span>Forma celda:</span>
+            <select id="selectCellShape" class="mini-select">
+              <option value="inherit">Global</option>
+              <option value="rect">▭ Rectangular</option>
+              <option value="rounded">▢ Redondeado</option>
+              <option value="circle">◯ Circular</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="transform-sliders">
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Posición X</span>
+              <div class="ctrl-right">
+                <span id="valPosX" class="ctrl-val">0 px</span>
+                <button class="btn-prop-reset" data-prop="offsetX" title="Centrar X">↺</button>
+              </div>
+            </div>
+            <input type="range" id="rangePosX" min="-800" max="800" step="1" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Posición Y</span>
+              <div class="ctrl-right">
+                <span id="valPosY" class="ctrl-val">0 px</span>
+                <button class="btn-prop-reset" data-prop="offsetY" title="Centrar Y">↺</button>
+              </div>
+            </div>
+            <input type="range" id="rangePosY" min="-800" max="800" step="1" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Escala / Zoom</span>
+              <div class="ctrl-right">
+                <span id="valZoom" class="ctrl-val">100%</span>
+                <button class="btn-prop-reset" data-prop="zoom" title="Zoom 100%">↺</button>
+              </div>
+            </div>
+            <input type="range" id="rangeZoom" min="100" max="350" step="1" value="100" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Rotación</span>
+              <div class="ctrl-right">
+                <span id="valRotation" class="ctrl-val">0°</span>
+                <button class="btn-prop-reset" data-prop="rotation" title="Rotación 0°">↺</button>
+              </div>
+            </div>
+            <input type="range" id="rangeRotation" min="-180" max="180" step="1" value="0" class="slider">
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span>Opacidad</span>
+              <div class="ctrl-right">
+                <span id="valOpacity" class="ctrl-val">100%</span>
+                <button class="btn-prop-reset" data-prop="opacity" title="Opacidad 100%">↺</button>
+              </div>
+            </div>
+            <input type="range" id="rangeOpacity" min="0" max="100" step="1" value="100" class="slider">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. STICKY FOOTER -->
+    <footer class="sticky-footer">
+      <div class="footer-top-row">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label class="live-toggle" title="Aplicar cambios a Premiere automáticamente al ajustar controles">
+            <input type="checkbox" id="chkAutoLive">
+            <span>⚡ Auto-Split en vivo</span>
+          </label>
+          <label class="live-toggle" title="Actívalo solo si tus clips 4K tienen activada la opción legacy 'Escalar a tamaño de fotograma' (Scale to Frame Size) en Premiere">
+            <input type="checkbox" id="chkScaleToFrameSize">
+            <span>📐 Pre-escalado</span>
+          </label>
+        </div>
+        <button id="btnResetCustomSplits" class="btn-mini-ghost" title="Restaurar divisiones del preset actual" style="display:none;">↺ Reset Divisiones</button>
+      </div>
+
+      <div class="footer-actions">
+        <button id="btnSplitApply" class="btn-primary">⚡ SPLIT</button>
+        <button id="btnRebuild" class="btn-secondary" title="Recalcular composición para las dimensiones actuales de secuencia">🔄 REBUILD</button>
+        <button id="btnResetAll" class="btn-danger" title="Devolver clips seleccionados a 100% sin recorte ni overlay">↺ Reset</button>
+      </div>
+
+      <div id="statusBar" class="status-bar">
+        <span id="statusText">Inicializando Multivista...</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="CSInterface.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
