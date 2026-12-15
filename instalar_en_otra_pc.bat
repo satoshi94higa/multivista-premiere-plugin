@@ -1,9 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
-title Instalador Splitz Pro - Adobe Premiere Pro
+title Instalador Multivista - Adobe Premiere Pro
 
 echo ========================================================
-echo      Instalador de Splitz Pro para Adobe Premiere Pro
+echo      Instalador de Multivista para Adobe Premiere Pro
 echo ========================================================
 echo.
 
@@ -15,17 +15,17 @@ for /L %%i in (9,1,22) do (
 
 REM 2. Crear directorio de destino y subcarpetas
 echo [2/3] Preparando carpeta de extensiones de Adobe...
-set "TARGET=%APPDATA%\Adobe\CEP\extensions\SplitzPro"
+set "TARGET=%APPDATA%\Adobe\CEP\extensions\Multivista"
 if not exist "%TARGET%" mkdir "%TARGET%"
 if not exist "%TARGET%\CSXS" mkdir "%TARGET%\CSXS"
 if not exist "%TARGET%\overlays" mkdir "%TARGET%\overlays"
 if not exist "%TARGET%\thumbs" mkdir "%TARGET%\thumbs"
 
-REM 3. Copiar archivos (soporta raiz descomprimida o subcarpeta SplitzPro)
-echo [3/3] Copiando archivos de la extension...
+REM 3. Copiar archivos (soporta raiz descomprimida o subcarpeta Multivista)
+echo [3/3] Copiar archivos de la extension...
 set "SOURCE=%~dp0."
-if exist "%~dp0SplitzPro\index.html" (
-    set "SOURCE=%~dp0SplitzPro"
+if exist "%~dp0Multivista\index.html" (
+    set "SOURCE=%~dp0Multivista"
 )
 
 copy /Y "%SOURCE%\CSInterface.js" "%TARGET%\CSInterface.js" >nul 2>&1
@@ -61,6 +61,6 @@ echo Carpeta instalada:
 echo   "%TARGET%"
 echo.
 echo 1. Abre (o reinicia) Adobe Premiere Pro.
-echo 2. Ve a: Ventana -^> Extensiones -^> Splitz Pro.
+echo 2. Ve a: Ventana -^> Extensiones -^> Multivista.
 echo.
 pause

@@ -6,10 +6,10 @@ Extensión CEP de pantalla dividida (*split-screen*) instantánea para **Adobe P
 
 ## Método 1: Instalación Automática en Windows (1 Clic — Recomendado)
 
-1. Descomprime el archivo **`SplitzPro_Instalador.zip`** en cualquier carpeta de la otra PC.
-2. Entra a la carpeta descomprimida y haz **doble clic en `instalar_en_otra_pc.bat`**.
+1. Descarga o clona este repositorio en la otra PC.
+2. Entra a la carpeta del proyecto y haz **doble clic en `instalar_en_otra_pc.bat`** (o usa `Multivista_Instalador.exe`).
 3. El instalador habilitará automáticamente `PlayerDebugMode = 1` en el Registro de Windows (`CSXS.9` a `CSXS.22`) y copiará los archivos a:
-   `%APPDATA%\Adobe\CEP\extensions\SplitzPro`
+   `%APPDATA%\Adobe\CEP\extensions\Multivista`
 4. Abre (o reinicia) **Adobe Premiere Pro** y ve a:
    **`Ventana` > `Extensiones` > `Multivista`** *(en inglés: `Window` > `Extensions` > `Multivista`)*.
 
@@ -34,7 +34,7 @@ Extensión CEP de pantalla dividida (*split-screen*) instantánea para **Adobe P
    ```
    *(Puedes repetirlo hasta `CSXS.22` si usas versiones recientes de Creative Cloud).*
 2. Presiona `Win + R`, escribe `%APPDATA%\Adobe\CEP\extensions` y presiona Enter (crea las carpetas si no existen).
-3. Crea la carpeta `SplitzPro` y copia dentro `index.html`, `index.js`, `style.css`, `host.jsx`, `CSInterface.js` y la carpeta `CSXS`.
+3. Crea la carpeta `Multivista` y copia dentro `index.html`, `index.js`, `style.css`, `host.jsx`, `CSInterface.js` y la carpeta `CSXS`.
 4. Reinicia Premiere Pro y abre **Ventana > Extensiones > Multivista**.
 
 ---
@@ -49,5 +49,5 @@ Extensión CEP de pantalla dividida (*split-screen*) instantánea para **Adobe P
    ```
 2. En Finder presiona `Cmd + Shift + G` y ve a:
    `~/Library/Application Support/Adobe/CEP/extensions/`
-3. Crea la carpeta `SplitzPro` y pega dentro `index.html`, `index.js`, `style.css`, `host.jsx`, `CSInterface.js` y la carpeta `CSXS`.
+3. Crea la carpeta `Multivista` y pega dentro `index.html`, `index.js`, `style.css`, `host.jsx`, `CSInterface.js` y la carpeta `CSXS`.
 4. Reinicia Premiere Pro y abre **Window > Extensions > Multivista**.

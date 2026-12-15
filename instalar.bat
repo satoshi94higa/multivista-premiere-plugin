@@ -8,7 +8,7 @@ echo ==================================================
 echo.
 
 set "SRC_DIR=%~dp0"
-set "DEST_DIR=%APPDATA%\Adobe\CEP\extensions\SplitzPro"
+set "DEST_DIR=%APPDATA%\Adobe\CEP\extensions\Multivista"
 
 echo [1/2] Habilitando PlayerDebugMode en registro (CSXS.9 - CSXS.22)...
 for /L %%v in (9,1,22) do (
